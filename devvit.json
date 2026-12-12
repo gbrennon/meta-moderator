@@ -5,6 +5,83 @@
     "dir": "dist/server",
     "entry": "index.cjs"
   },
+  "scheduler": {
+    "tasks": {
+      "periodic-thread": "/internal/cron/periodic-thread"
+    }
+  },
+  "settings": {
+    "subreddit": {
+      "periodicThreadsEnabled": {
+        "type": "boolean",
+        "label": "Enable periodic threads",
+        "defaultValue": false
+      },
+      "periodicThreadPeriod": {
+        "type": "select",
+        "label": "Periodic thread period",
+        "defaultValue": "weekly",
+        "options": [
+          { "label": "Daily", "value": "daily" },
+          { "label": "Weekly", "value": "weekly" },
+          { "label": "Monthly", "value": "monthly" },
+          { "label": "Custom cron", "value": "custom" }
+        ]
+      },
+      "periodicThreadCron": {
+        "type": "string",
+        "label": "Custom cron expression",
+        "helpText": "Used only when the period is Custom cron.",
+        "defaultValue": "0 12 * * 1"
+      },
+      "periodicThreadTitle": {
+        "type": "string",
+        "label": "Thread title",
+        "helpText": "Use {{date}} for the UTC date.",
+        "defaultValue": "What are you working on? {{date}}"
+      },
+      "periodicThreadDescription": {
+        "type": "paragraph",
+        "label": "Thread description",
+        "defaultValue": ""
+      },
+      "periodicThreadSourceUrl": {
+        "type": "string",
+        "label": "Source URL",
+        "helpText": "Fetch once when the thread is created; leave empty for an empty thread.",
+        "defaultValue": ""
+      },
+      "periodicThreadSourceMode": {
+        "type": "select",
+        "label": "Thread content mode",
+        "defaultValue": "empty",
+        "options": [
+          { "label": "Title and description only", "value": "empty" },
+          { "label": "Fetch source once", "value": "source" }
+        ]
+      },
+      "periodicThreadMaxSourceCharacters": {
+        "type": "number",
+        "label": "Maximum source characters",
+        "defaultValue": 4000
+      },
+      "periodicThreadSticky": {
+        "type": "boolean",
+        "label": "Sticky new thread",
+        "defaultValue": true
+      },
+      "periodicThreadLock": {
+        "type": "boolean",
+        "label": "Lock new thread",
+        "defaultValue": false
+      },
+      "periodicThreadFlairId": {
+        "type": "string",
+        "label": "Flair template ID",
+        "defaultValue": ""
+      }
+    }
+  },
   "menu": {
     "items": [
       {
@@ -20,6 +97,20 @@
         "location": "post",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/mop-post"
+      },
+      {
+        "label": "Update periodic thread schedule",
+        "description": "Apply the configured periodic thread schedule.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/update-periodic-thread-schedule"
+      },
+      {
+        "label": "Show periodic thread configuration",
+        "description": "Display the current periodic thread configuration.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/show-periodic-thread-configuration"
       }
     ]
   },
@@ -35,7 +126,10 @@
     "dev": "vite build --watch"
   },
   "permissions": {
-    "reddit": true
+    "reddit": true,
+    "http": {
+      "enable": true
+    }
   },
   "dev": {
     "subreddit": "meta_moderator_dev"
