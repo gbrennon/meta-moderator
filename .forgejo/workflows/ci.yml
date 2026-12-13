@@ -9,10 +9,10 @@ on:
 
 jobs:
   test:
-    runs-on: codeberg-tiny
+    runs-on: codeberg-medium
     steps:
       - name: Checkout
-        uses: https://data.forgejo.org/actions/checkout@v7
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Node.js
