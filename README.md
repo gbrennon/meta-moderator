@@ -64,6 +64,18 @@ npm run deploy
 npx devvit publish --public
 ```
 
+## Periodic Threads
+
+Moderators can configure recurring megathreads from the subreddit installation settings:
+
+1. Enable **Periodic threads**.
+2. Choose daily, weekly, monthly, or custom cron scheduling.
+3. Set a title template and optional description.
+4. Leave source mode disabled for an empty discussion thread, or select **Fetch source once** and provide an HTTP(S) URL. The source is fetched once when the scheduled job runs and included in that thread.
+5. Use **Update periodic thread schedule** from the subreddit moderator menu after changing settings.
+
+The feature stores an idempotency key in Redis for each subreddit and period, so retries do not create duplicate threads. Deployment-level source timeout can be configured with `PERIODIC_THREAD_SOURCE_TIMEOUT_MS`; subreddit-specific behavior remains in Devvit installation settings.
+
 Publication still requires Reddit app review and approval. After approval, moderators install Meta Moderator from the Reddit App Directory. Developers can download the public source from [Codeberg](https://codeberg.org/gbrennon/meta-moderator).
 
 ## Support and policy links
