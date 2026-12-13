@@ -1,95 +1,87 @@
-# Devvit Mod Tool Template
+# Meta Moderator
 
-A template for building Reddit moderation tools using Devvit web.
-This template provides a complete foundation for creating custom moderation tools with bulk comment management capabilities.
+![Original pixel-art moderator guide holding a checklist and shield](assets/meta-moderator-guide.png)
+
+Meta Moderator is a moderator-only Reddit Devvit tool for cleaning up comment discussions directly from Reddit. From a comment or post, a moderator can open a guided form to remove comments, lock comments, or do both across the selected thread or post.
 
 ## Features
 
-This template includes a working mod tool called **"Mop"** that demonstrates:
+- **Mop comments** removes and/or locks the selected comment and its descendants.
+- **Mop post comments** removes and/or locks comments in the selected post.
+- The form can skip distinguished comments.
+- The form refuses submissions where neither remove nor lock is selected.
+- The actions require moderator permissions and operate only in the current subreddit context.
 
-- **Bulk Comment Management**: Remove or lock multiple comments at once
-- **Thread-level Actions**: "Mop comments" - Remove/lock a comment and all its replies
-- **Post-level Actions**: "Mop post comments" - Remove/lock all comments on a post
-- **Flexible Options**:
-  - Remove comments, lock comments, or both
-  - Skip distinguished comments (moderator/admin posts)
-- **Permission Checks**: Only moderators with proper permissions can use the tool
-- **User-friendly Forms**: Interactive forms with clear options and validation
+## Safe-use notes
 
-## Tech Stack
+Remove and lock actions affect Reddit content. Review the selected target and every option before confirming a moderation action. Use **Skip distinguished comments** when distinguished comments should be preserved.
 
-- [Devvit](https://developers.reddit.com/): Reddit's platform for building and deploying apps
-- [Vite](https://vite.dev/): Fast build tool for the web components
-- [Hono](https://hono.dev/): Lightweight web framework for backend logic
-- [TypeScript](https://www.typescriptlang.org/): Type-safe development
+## Requirements
 
-## Getting Started
+- Reddit moderator access for the subreddit being managed
+- The Devvit CLI
+- Node.js `>=24.0.0`
+- A development subreddit configured in `devvit.json`: `meta_moderator_dev`
 
-1. **Clone this template** or use it as a starting point for your mod tool
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-3. **Configure your app** in `devvit.json`:
-   - Update the app name
-   - Set your development subreddit
-4. **Start developing**:
-   ```bash
-   npm run dev
-   ```
-5. **Test your changes** in your development subreddit
+## Local development
 
-## Project Structure
-
-```
-src/
-├── index.ts          # Main server setup with Hono routes
-├── core/
-│   └── nuke.ts       # Core moderation logic for bulk operations
-└── routes/
-    ├── api.ts        # Public API endpoints
-    ├── forms.ts      # Form submission handlers
-    ├── menu.ts       # Context menu item handlers
-    └── triggers.ts   # App lifecycle triggers
+```bash
+npm install
+npm run dev
+npm run test:types
+npm run lint
+npm run test:unit
+npm run build
 ```
 
-## Customizing Your Mod Tool
+Run the development and test commands from the repository root. `npm run dev` starts the Devvit playtest for the configured development subreddit.
 
-This template is designed to be easily customizable:
+## Usage
 
-1. **Modify existing actions**: Edit the nuke functionality in `src/core/nuke.ts`
-2. **Add new menu items**: Update `devvit.json` and add handlers in `src/routes/menu.ts`
-3. **Create new forms**: Add form definitions and handlers in `src/routes/forms.ts`
-4. **Add API endpoints**: Extend `src/routes/api.ts` for external integrations
+From a Reddit comment's context menu, choose **Mop comments**. From a post's context menu, choose **Mop post comments**. The guided form contains:
 
-## Commands
+- **Target ID**: the selected comment or post identifier, filled by Reddit
+- **Remove comments**: remove the selected comments
+- **Lock comments**: lock the selected comments
+- **Skip distinguished comments**: leave distinguished comments unchanged
 
-- `npm run dev`: Starts development mode with live reload on your test subreddit
-- `npm run build`: Builds your mod tool for production
-- `npm run deploy`: Uploads a new version of your app to Reddit
-- `npm run launch`: Publishes your app for review and public use
-- `npm run login`: Authenticates your CLI with Reddit
-- `npm run type-check`: Runs TypeScript type checking, linting, and formatting
+Select at least one action, review the target and options, and confirm the form. Comment actions traverse the selected comment and its descendants. Post actions traverse comments in the selected post.
 
-## How It Works
+## Permissions and data
 
-The template demonstrates Reddit mod tool development through the "Mop" feature:
+The app requests only `reddit: true`. It reads the selected Reddit target, subreddit context, current user, moderator permissions, and the comments needed for the requested action. This repository has no external service, account signup, analytics, or developer-managed persistent data.
 
-1. **Context Menu Integration**: Click on the Mod Shield icon in a comment to see custom mod actions
-2. **Permission Validation**: Automatically checks if the user has moderation permissions
-3. **Interactive Forms**: Presents options through Reddit's native form system
-4. **Reddit API**: Processes multiple comments using Reddit's API
+Reddit and Devvit may process platform data as part of providing their services. See Reddit's policies for platform-level processing.
 
-## Development Notes
+## Deployment and public listing
 
-- **Permissions**: The app requires `reddit: true` permission to access Reddit's API
-- **User Types**: Menu items are restricted to `moderator` user type
+`npm run deploy` runs the type check and lint, then uploads a version to Reddit. The existing `npm run launch` command uploads and then runs the repository's unqualified `devvit publish` command.
 
-## Deployment
+For a public Reddit App Directory submission, run the explicit public command after deployment:
 
-1. Test thoroughly in your development subreddit
-2. Run `npm run deploy` to upload your app
-3. Use `npm run launch` to submit for Reddit's app review process
-4. Once approved, users can install your mod tool from Reddit's app directory
+```bash
+npm run deploy
+npx devvit publish --public
+```
 
-This template provides everything you need to build powerful, user-friendly moderation tools for Reddit communities.
+Publication still requires Reddit app review and approval. After approval, moderators install Meta Moderator from the Reddit App Directory. Developers can download the public source from [Codeberg](https://codeberg.org/gbrennon/meta-moderator).
+
+## Support and policy links
+
+- [Source repository](https://codeberg.org/gbrennon/meta-moderator)
+- [Terms of Service](https://codeberg.org/gbrennon/meta-moderator/src/branch/main/terms.md)
+- [Privacy Policy](https://codeberg.org/gbrennon/meta-moderator/src/branch/main/privacy.md)
+- [Issue tracker](https://codeberg.org/gbrennon/meta-moderator/issues)
+
+## Project structure
+
+- `src/index.ts` creates the Hono server and mounts the API, menu, form, and trigger route modules.
+- `src/core/nuke.ts` traverses comments, checks subreddit and moderator permissions, and performs remove/lock actions.
+- `src/routes/menu.ts` handles comment and post context-menu requests and builds the guided forms.
+- `src/routes/forms.ts` validates form submissions and dispatches comment or post moderation actions.
+- `src/routes/api.ts` is the API route module reserved for app API endpoints.
+- `src/routes/triggers.ts` handles the app-install trigger.
+
+## License
+
+Meta Moderator is distributed under the BSD-3-Clause license.
